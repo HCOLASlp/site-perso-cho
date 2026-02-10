@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Question très importante</title>
+
+    <!-- Confettis -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        /* ===== BACKGROUND SLIDESHOW (IMG, pas background-image) ===== */
+        .bg {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+        }
+
+        .bg img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            animation: fade 10s infinite;
+        }
+
+        .bg img:nth-child(1) { animation-delay: 0s; }
+        .bg img:nth-child(2) { animation-delay: 2s; }
+        .bg img:nth-child(3) { animation-delay: 4s; }
+        .bg img:nth-child(4) { animation-delay: 6s; }
+		.bg img:nth-child(5) { animation-delay: 8s; }
+
+        @keyframes fade {
+            0%   { opacity: 0; }
+            10%  { opacity: 1; }
+            25%  { opacity: 1; }
+            35%  { opacity: 0; }
+            100% { opacity: 0; }
+        }
+
+        /* Overlay romantique */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(
+                rgba(255,105,180,0.45),
+                rgba(255,165,0,0.35)
+            );
+            z-index: -1;
+        }
+
+        .contenu {
+            background: rgba(255,255,255,0.85);
+            padding: 30px 35px;
+            border-radius: 22px;
+            text-align: center;
+            max-width: 90vw;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+        }
+
+        img.photo {
+            width: min(35vw, 150px);
+            border-radius: 50%;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            font-size: clamp(22px, 5vw, 32px);
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 12px 26px;
+            font-size: clamp(16px, 4vw, 18px);
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        #ouiBtn {
+            background: #ff4da6;
+            color: white;
+        }
+
+        #nonBtn {
+            background: #bbb;
+        }
+
+        /* Message erreur */
+        #erreur {
+            margin-top: 15px;
+            color: #c0392b;
+            font-weight: bold;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        /* Animation shake */
+        .shake {
+            animation: shake 0.4s;
+        }
+
+        @keyframes shake {
+            0%   { transform: translateX(0); }
+            20%  { transform: translateX(-5px); }
+            40%  { transform: translateX(5px); }
+            60%  { transform: translateX(-5px); }
+            80%  { transform: translateX(5px); }
+            100% { transform: translateX(0); }
+        }
+
+        /* POPUP */
+        #popupOverlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        #popupCaca {
+            background: #fff3d6;
+            width: min(80vw, 320px);
+            padding: 30px 20px;
+            border-radius: 60% 60% 50% 50%;
+            text-align: center;
+            animation: pop 0.4s ease-out;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        #popupCaca .emoji {
+            font-size: 80px;
+            margin-bottom: 10px;
+        }
+
+        @keyframes pop {
+            from { transform: scale(0.5); opacity: 0; }
+            to   { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Image défilant en background -->  
+    <div class="bg">
+        <img src="IMG_1.JPG">
+        <img src="IMG_2.JPG">
+        <img src="IMG_3.JPG">
+        <img src="IMG_4.JPG">
+		<img src="IMG_5.JPG">
+    </div>
+
+    <div class="overlay"></div>
+
+    <div class="contenu">
+    <!-- POPUP principale/centrale --> 
+        <h1>Bonjour Poupée, 💘 </h1>
+		<h1>Veux-tu être ma valentine ?  </h1>
+
+        <button id="ouiBtn" onclick="oui()">OUI 💖</button>
+        <button id="nonBtn" onclick="non()">NON 😅</button>
+
+        <div id="erreur"></div>
+    </div>
+
+    <!-- POPUP bouton "OUI"(et son text) -->
+    <div id="popupOverlay">
+        <div id="popupCaca">
+            <div class="emoji">💩</div>
+            <p>
+                Félicitations Prout 💕<br>
+                C'est la bonne réponse !<br>
+                Rendez-vous ce week-end...
+            </p>
+            <button onclick="fermerPopup()">Fermer</button>
+        </div>
+    </div>
+
+	<!-- Messages d'erreur du bouton "NON"-->
+    <script>
+        const messages = [
+            "Pas cool !",
+            "Tu fais exprès ??",
+            "Ah ! tu as du te tromper...",
+            "Allez, un petit effort...",
+            "Et non ! essaye encore ?"
+        ];
+
+        function oui() {
+            confetti({
+                particleCount: 300,
+                spread: 140,
+                origin: { y: 0.6 }
+            });
+            document.getElementById("popupOverlay").style.display = "flex";
+        }
+
+        function fermerPopup() {
+            document.getElementById("popupOverlay").style.display = "none";
+        }
+
+        function non() {
+            const btn = document.getElementById("nonBtn");
+            const msg = document.getElementById("erreur");
+
+            const random = Math.floor(Math.random() * messages.length);
+            msg.textContent = messages[random];
+            msg.style.opacity = 1;
+
+            btn.classList.remove("shake");
+            void btn.offsetWidth;
+            btn.classList.add("shake");
+        }
+    </script>
+
+</body>
+</html>
